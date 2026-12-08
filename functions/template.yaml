@@ -1,0 +1,113 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Stoop sentinel. Every 6 hours it reads each block's forecast in its local
+  morning and opens a heat round when the block's line is crossed; it sends the
+  Web Push alerts; and at each round's deadline it calls the backups.
+
+Parameters:
+  BackendUrl:
+    Type: String
+    Description: BackendUrl from `aws amplifygen3 backend info --env <env> --output json`
+  PublishableKey:
+    Type: String
+    Description: PublishableKey from the same command (it is public by design)
+  BranchArn:
+    Type: String
+    Description: BranchArn from the same command; the function may connect to this backend only
+  AppUrl:
+    Type: String
+    Description: The app's URL, for links in notifications and CORS (https://..., no trailing slash)
+  VapidPublicKey:
+    Type: String
+  VapidPrivateKeyParam:
+    Type: String
+    Default: /stoop/vapid-private-key
+    Description: SSM SecureString holding the VAPID private key
+
+Resources:
+  EscalationGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+    Properties:
+      Name: !Sub '${AWS::StackName}-deadlines'
+
+  # Lets the one-time deadline schedules invoke the function.
+  DeadlineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: scheduler.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { 'aws:SourceAccount': !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: invoke-sentinel
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-sentinel'
+
+  Sentinel:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-sentinel'
+      CodeUri: dist/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 120
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          AMPLIFY_BACKEND_PUBLISHABLE_KEY: !Ref PublishableKey
+          APP_URL: !Ref AppUrl
+          VAPID_PUBLIC_KEY: !Ref VapidPublicKey
+          VAPID_PRIVATE_KEY_PARAM: !Ref VapidPrivateKeyParam
+          SCHEDULE_GROUP: !Ref EscalationGroup
+          SELF_ARN: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-sentinel'
+          SCHEDULER_ROLE_ARN: !GetAtt DeadlineRole.Arn
+      FunctionUrlConfig:
+        AuthType: NONE # every request carries the user's token, checked against the database
+        Cors:
+          AllowOrigins: [!Ref AppUrl]
+          AllowMethods: [POST]
+          AllowHeaders: [authorization, content-type]
+          MaxAge: 3600
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref BranchArn
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${VapidPrivateKeyParam}'
+            - Effect: Allow
+              Action: scheduler:CreateSchedule
+              Resource: !Sub 'arn:${AWS::Partition}:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${EscalationGroup}/*'
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt DeadlineRole.Arn
+      Events:
+        EverySixHours:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 0/6 * * ? *)
+            Input: '{"action":"sentinel"}'
+
+  SentinelLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-sentinel'
+      RetentionInDays: 14
+
+Outputs:
+  NotifyUrl:
+    Description: Set as VITE_NOTIFY_URL on the Amplify app
+    Value: !GetAtt SentinelUrl.FunctionUrl

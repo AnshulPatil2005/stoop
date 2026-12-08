@@ -1,0 +1,23 @@
+{
+  "name": "stoop-sentinel",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Opens heat rounds from the forecast and sends Web Push alerts for Stoop.",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-sdk/client-scheduler": "^3.1187.0",
+    "@aws-sdk/client-ssm": "^3.1187.0",
+    "@aws-sdk/credential-providers": "^3.1187.0",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/web-push": "^3.6.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
