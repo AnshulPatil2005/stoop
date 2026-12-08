@@ -1,0 +1,22 @@
+{
+  "name": "stoop",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // React Router owns every path that is not a built file.
+  "spa_fallback": "/index.html",
+  "backend": {
+    "auth": {
+      "appName": "Stoop",
+      "emailAndPassword": { "enabled": true, "minPasswordLength": 10 },
+      // 30 days: nobody should be signed out halfway through a heat wave.
+      "session": { "expiresIn": 2592000 }
+    }
+  }
+}
