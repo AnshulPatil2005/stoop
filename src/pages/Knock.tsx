@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Shell'
-import { ErrorLine, LazyMap } from '../components/bits'
-import { backend, explain, type Checkin, type Outcome } from '../lib/backend'
+import { ErrorLine, LazyMap, type Pin } from '../components/bits'
+import { backend, explain, type Checkin, type CoolPlace, type Outcome } from '../lib/backend'
 import { formatTemp, parseTempInput } from '../lib/forecast'
+import { directionsUrl, formatDistance, nearest, walkMinutes } from '../lib/geo'
 import { notifyCheckin } from '../lib/push'
 import { DANGEROUS_INDOOR_C, EXHAUSTION_STEPS, STROKE_STEPS, WARNING_SIGNS, assessSigns, indoorAdvice } from '../lib/heat'
 import { riskLabel } from '../lib/risk'
@@ -21,7 +22,7 @@ export default function Knock() {
   const { residentId } = useParams()
   const navigate = useNavigate()
   const { data, reload } = useBlockCtx()
-  const { block, current, me, residents, checkins } = data
+  const { block, current, me, residents, checkins, places } = data
   const resident = residents.find((r) => r.id === residentId)
 
   const [outcome, setOutcome] = useState<Outcome | null>(null)
@@ -42,6 +43,13 @@ export default function Knock() {
     () => checkins.filter((c) => c.resident_id === residentId).sort((a, b) => b.at.localeCompare(a.at)),
     [checkins, residentId],
   )
+  const cool = useMemo(() => (resident ? nearest(resident, places) : null), [resident, places])
+  const pins: Pin[] = useMemo(() => {
+    if (!resident) return []
+    const home: Pin = { id: resident.id, lat: resident.lat, lon: resident.lon, label: resident.full_name.split(' ').slice(-1)[0] }
+    if (!cool) return [home]
+    return [home, { id: cool.place.id, lat: cool.place.lat, lon: cool.place.lon, label: cool.place.name, tone: 'place' }]
+  }, [resident, cool])
 
   if (!current) {
     return (
@@ -143,12 +151,20 @@ export default function Knock() {
             <dd>{resident.risk_factors.map(riskLabel).join('; ')}</dd>
           </>
         )}
+        {cool && (
+          <>
+            <dt>Nearest place to cool off</dt>
+            <dd>
+              <CoolPlaceLine place={cool.place} meters={cool.meters} units={block.units} />
+            </dd>
+          </>
+        )}
       </dl>
       <LazyMap
         center={{ lat: resident.lat, lon: resident.lon }}
-        pins={[{ id: resident.id, lat: resident.lat, lon: resident.lon, label: resident.full_name.split(' ').slice(-1)[0] }]}
+        pins={pins}
         height={200}
-        label={`Map showing ${resident.full_name}'s home`}
+        label={cool ? `Map showing ${resident.full_name}'s home and ${cool.place.name}` : `Map showing ${resident.full_name}'s home`}
       />
 
       {savedEmergency ? (
@@ -262,6 +278,11 @@ export default function Knock() {
                         <li key={s}>{s}</li>
                       ))}
                     </ol>
+                    {cool && (
+                      <p className="small">
+                        Nearest place to cool off: <CoolPlaceLine place={cool.place} meters={cool.meters} units={block.units} />
+                      </p>
+                    )}
                   </div>
                 )}
               </fieldset>
@@ -283,6 +304,11 @@ export default function Knock() {
                     this is how a block builds one.
                   </span>
                   {advice && <p className={tempC != null && tempC >= DANGEROUS_INDOOR_C ? 'error small' : 'small'}>{advice}</p>}
+                  {cool && tempC != null && tempC >= DANGEROUS_INDOOR_C && (
+                    <p className="small">
+                      Nearest: <CoolPlaceLine place={cool.place} meters={cool.meters} units={block.units} />
+                    </p>
+                  )}
                 </div>
                 <span className="label">Cooling</span>
                 <div className="radios" style={{ marginBottom: '0.9rem' }}>
@@ -354,5 +380,19 @@ export default function Knock() {
         </>
       )}
     </Page>
+  )
+}
+
+function CoolPlaceLine({ place, meters, units }: { place: CoolPlace; meters: number; units: 'C' | 'F' }) {
+  const walk = walkMinutes(meters)
+  return (
+    <>
+      <strong>{place.name}</strong>, {formatDistance(meters, units)}
+      {walk != null && `, about ${walk} min on foot`}.{place.hours && ` ${place.hours}.`}{' '}
+      <a className="small" href={directionsUrl(place, walk == null ? 'driving' : 'walking')} target="_blank" rel="noreferrer">
+        Directions
+      </a>
+      {place.note && <span className="small muted" style={{ display: 'block' }}>{place.note}</span>}
+    </>
   )
 }

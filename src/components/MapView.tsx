@@ -15,7 +15,7 @@ export type Pin = {
   lat: number
   lon: number
   label: string
-  tone?: 'urgent' | 'done' | 'plain' | 'you'
+  tone?: 'urgent' | 'done' | 'plain' | 'you' | 'place'
   title?: string
 }
 

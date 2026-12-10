@@ -23,7 +23,9 @@ Stoop is that plan:
    room, plus a backup. Phones buzz.
 3. **Knock, then a thirty-second check-in.** OK, needs something, emergency,
    or no answer. Indoor temperature, cooling, water, warning signs. Signs of
-   heat stroke turn the form into the CDC's first-aid steps and a call button.
+   heat stroke turn the form into the CDC's first-aid steps and a call button;
+   a home that's too hot gets the nearest place to cool off, with its hours
+   and walking directions.
 4. **Nobody falls through.** A "no answer", or a first knock not done by the
    deadline, sends that neighbor to their backup and flags the captain.
 5. **The captain gets a board and a report.** A live board during the round,
@@ -56,7 +58,7 @@ Notifications never carry a name or address, since they show on lock screens.
 
 [`scripts/check-privacy.mjs`](scripts/check-privacy.mjs) proves it through the
 same API the app uses. It signs up a captain, two volunteers, an outsider and a
-signed-out visitor, and checks 27 things, from "nobody but the captain sees
+signed-out visitor, and checks 31 things, from "nobody but the captain sees
 anyone before a round" to "once someone reaches a neighbor, their backup can no
 longer see them, their check-ins, or record one".
 
@@ -147,8 +149,8 @@ public/sw.js        the service worker that shows push alerts
 - SMS or voice for volunteers without a smartphone. Today a captain adds them
   as "no app" volunteers, calls them, and logs what they find.
 - Languages other than English.
-- Cooling-center locations on the knock page. The first-aid steps say where to
-  go but don't yet show the nearest one.
+- Importing a city's published cooling-center list. Captains type places in
+  by hand for now.
 
 Stoop helps neighbors check on each other. It is not an emergency service: if
 someone is in danger, call your local emergency number first.

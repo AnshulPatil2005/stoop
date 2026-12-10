@@ -13,6 +13,8 @@ import Today from './pages/Today'
 import Knock from './pages/Knock'
 import Neighbors from './pages/Neighbors'
 import NeighborForm from './pages/NeighborForm'
+import Places from './pages/Places'
+import PlaceForm from './pages/PlaceForm'
 import People from './pages/People'
 import Report from './pages/Report'
 import Settings from './pages/Settings'
@@ -42,6 +44,9 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="neighbors" element={<Neighbors />} />
                 <Route path="neighbors/new" element={<NeighborForm />} />
                 <Route path="neighbors/:residentId" element={<NeighborForm />} />
+                <Route path="places" element={<Places />} />
+                <Route path="places/new" element={<PlaceForm />} />
+                <Route path="places/:placeId" element={<PlaceForm />} />
                 <Route path="people" element={<People />} />
                 <Route path="rounds/:roundId" element={<Report />} />
                 <Route path="settings" element={<Settings />} />

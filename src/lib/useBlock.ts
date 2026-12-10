@@ -5,6 +5,7 @@ import {
   type Assignment,
   type Block,
   type Checkin,
+  type CoolPlace,
   type Member,
   type Progress,
   type Resident,
@@ -18,6 +19,7 @@ export type BlockData = {
   me: Member | null
   members: Member[]
   residents: Resident[] // only what row level security lets this person see
+  places: CoolPlace[]
   rounds: Round[]
   current: Round | null
   assignments: Assignment[]
@@ -41,13 +43,14 @@ export function useBlock(blockId: string | undefined) {
     inFlight.current = true
     try {
       const db = backend()
-      const [b, m, r, rd] = await Promise.all([
+      const [b, m, r, rd, pl] = await Promise.all([
         db.from('blocks').select('*').eq('id', blockId).maybeSingle(),
         db.from('members').select('*').eq('block_id', blockId).order('created_at'),
         db.from('residents').select('*').eq('block_id', blockId).order('full_name'),
         db.from('rounds').select('*').eq('block_id', blockId).order('opened_at', { ascending: false }).limit(30),
+        db.from('cool_places').select('*').eq('block_id', blockId).order('name'),
       ])
-      const err = b.error ?? m.error ?? r.error ?? rd.error
+      const err = b.error ?? m.error ?? r.error ?? rd.error ?? pl.error
       if (err) {
         setState((s) => ({ ...s, loading: false, error: explain(err, "Couldn't load this block.") }))
         return
@@ -83,6 +86,7 @@ export function useBlock(blockId: string | undefined) {
           me: members.find((x) => x.user_id === user?.id) ?? null,
           members,
           residents: (r.data ?? []) as Resident[],
+          places: (pl.data ?? []) as CoolPlace[],
           rounds,
           current,
           assignments,

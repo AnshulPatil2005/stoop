@@ -60,7 +60,7 @@ export default function Privacy() {
       </pre>
       <h2>How it's tested</h2>
       <p>
-        A script signs up a captain, two volunteers, an outsider and a signed-out visitor, and checks 27 things through
+        A script signs up a captain, two volunteers, an outsider and a signed-out visitor, and checks 31 things through
         the same API the app uses: nobody but the captain sees anyone before a round; a captain can't fake a forecast
         round; each volunteer sees only their own neighbor during one; a backup can't check in early; "no answer" opens
         the neighbor to the backup, along with the first volunteer's note; once someone reaches a neighbor, their backup

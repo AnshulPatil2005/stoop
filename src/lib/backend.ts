@@ -66,6 +66,18 @@ export type Resident = {
   created_at: string
 }
 
+export type CoolPlace = {
+  id: string
+  block_id: string
+  name: string
+  address: string
+  lat: number
+  lon: number
+  hours: string | null
+  note: string | null
+  created_at: string
+}
+
 export type Round = {
   id: string
   block_id: string

@@ -201,6 +201,7 @@ button.pin { cursor: pointer; }
 .pin-done { color: var(--muted); border-color: var(--rule-strong); }
 .pin-you { background: var(--ink); color: var(--paper); }
 .pin-you::after { background: var(--ink); }
+.pin-place { border-style: dashed; font-weight: 500; }
 
 /* landing */
 .lede { font-family: var(--serif); font-size: 1.35rem; line-height: 1.45; max-width: 40rem; }

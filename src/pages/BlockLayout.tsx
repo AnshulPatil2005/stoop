@@ -57,6 +57,9 @@ export default function BlockLayout() {
                 Neighbors
               </NavLink>
             )}
+            <NavLink to={`${base}/places`} className={({ isActive }) => (isActive ? 'active' : '')}>
+              Cool places
+            </NavLink>
             <NavLink to={`${base}/people`} className={({ isActive }) => (isActive ? 'active' : '')}>
               {isCaptain ? 'Volunteers' : 'You'}
             </NavLink>

@@ -194,6 +194,20 @@ try {
   check('knocker 1 sees nobody after the round', (await visibleResidents(k1)).names.length === 0)
   check('knocker 2 sees nobody after the round', (await visibleResidents(k2)).names.length === 0)
   check('captain still sees both', (await visibleResidents(captain)).names.length === 2)
+
+  // 9. Places to cool off are public places: every member reads the list, only
+  // captains change it, and nobody off the block sees it.
+  must(
+    await captain.from('cool_places').insert({ block_id: blockId, name: 'Library', address: '2 Main St', lat: 40.0, lon: -75.001 }),
+    'add a place',
+  )
+  const placesFor = async (c) => (await c.from('cool_places').select('name').eq('block_id', blockId)).data ?? []
+  check('a knocker reads the places list outside a round', (await placesFor(k1)).length === 1)
+  check('an outsider sees no places', (await placesFor(outsider)).length === 0)
+  const knockerPlace = await k1.from('cool_places').insert({ block_id: blockId, name: 'Mine', address: 'x st', lat: 40, lon: -75 })
+  check('a knocker cannot add a place', !!knockerPlace.error, knockerPlace.error?.code)
+  const knockerEdit = await k1.from('cool_places').update({ name: 'Renamed' }).eq('block_id', blockId).select()
+  check('a knocker cannot change a place', !!knockerEdit.error || knockerEdit.data.length === 0)
 } finally {
   if (blockId) {
     const del = await captain.from('blocks').delete().eq('id', blockId).select('id')
