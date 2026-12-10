@@ -55,7 +55,8 @@ export default function Landing() {
             </li>
             <li>
               <strong>Knock, then a thirty-second check-in.</strong> Answered? Indoor temperature, AC, water, warning
-              signs. Heat-stroke signs turn into the first-aid steps and a call button.
+              signs. Heat-stroke signs turn into the first-aid steps and a call button; a hot home gets the nearest
+              place to cool off. It works with no signal in the stairwell, and in Spanish at the door.
             </li>
             <li>
               <strong>Nobody falls through.</strong> No answer, or a knock not done by the deadline, hands that neighbor

@@ -41,6 +41,36 @@ minutes" button makes a throwaway account and a made-up court in Phoenix with
 eight neighbors and four volunteers, and runs a drill whose deadlines are
 minutes instead of hours.
 
+## What it looks like
+
+The captain's board two minutes into the demo drill: one neighbor's first
+knock found nobody home, so he went to his backup (you), who found signs of
+heat stroke. Two knocks are overdue.
+
+<img src="docs/board.png" alt="The block's board during a drill: eight neighbors with their status, first knock, backup and latest check-in, and a map" width="720">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/heat-stroke.png" alt="The check-in form after ticking 'confused': it says these are signs of heat stroke, lists the first-aid steps and shows a Call 911 button"></td>
+<td width="50%"><img src="docs/spanish.png" alt="Doorstep questions in Spanish with the English under each one"></td>
+</tr>
+<tr>
+<td>Tick "confused" and the form becomes heat-stroke first aid with a call button.</td>
+<td>For a neighbor more at ease in Spanish, the questions to read aloud.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="34%"><img src="docs/phone.png" alt="The volunteer's view on a phone: the round, and their own knocks"></td>
+<td><img src="docs/report.png" alt="The round report: who was reached and how fast, who needed help, and indoor temperatures"></td>
+</tr>
+<tr>
+<td>A volunteer's phone.</td>
+<td>The report afterwards, ready to print.</td>
+</tr>
+</table>
+
 ## Addresses stay locked until the heat comes
 
 A heat-wave check-in list is a list of older people who live alone, with their
