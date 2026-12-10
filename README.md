@@ -1,5 +1,7 @@
 # Stoop
 
+[![check](https://github.com/AnshulPatil2005/stoop/actions/workflows/check.yml/badge.svg)](https://github.com/AnshulPatil2005/stoop/actions/workflows/check.yml)
+
 Heat-wave check-ins between neighbors.
 
 Most people who die in a heat wave die at home, alone, behind a door nobody
@@ -150,3 +152,5 @@ public/sw.js        the service worker that shows push alerts
 
 Stoop helps neighbors check on each other. It is not an emergency service: if
 someone is in danger, call your local emergency number first.
+
+MIT licensed. See [LICENSE](LICENSE).
