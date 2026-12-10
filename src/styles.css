@@ -229,3 +229,11 @@ button.pin { cursor: pointer; }
   a { text-decoration: none; }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* doorstep phrases */
+.phrases { border: 1px solid var(--rule-strong); background: var(--field); padding: 0.6rem 0.9rem; margin: 1rem 0 1.4rem; }
+.phrases summary { font-weight: 650; cursor: pointer; }
+.phrases ul { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+.phrases li { padding: 0.45rem 0; border-top: 1px solid var(--rule); }
+.phrases .said { display: block; font-family: var(--serif); font-size: 1.15rem; line-height: 1.35; }
+.phrases .meaning { display: block; font-size: 0.85rem; color: var(--muted); }

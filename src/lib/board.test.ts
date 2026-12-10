@@ -34,6 +34,7 @@ function resident(id: string, name: string): Resident {
     access_notes: null,
     emergency_contact: null,
     consent_note: 'yes',
+    language: null,
     active: true,
     created_at: iso(-1000),
   }

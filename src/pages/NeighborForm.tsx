@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Shell'
 import { ErrorLine, LazyMap } from '../components/bits'
 import { backend, explain, type Resident } from '../lib/backend'
+import { LANGUAGES, type Language } from '../lib/phrases'
 import { RISK_FACTORS } from '../lib/risk'
 import { useBlockCtx } from '../lib/blockContext'
 
@@ -22,6 +23,7 @@ export default function NeighborForm() {
     access_notes: existing?.access_notes ?? '',
     emergency_contact: existing?.emergency_contact ?? '',
     consent_note: existing?.consent_note ?? '',
+    language: (existing?.language ?? 'en') as Language,
     active: existing?.active ?? true,
   })
   const [spot, setSpot] = useState<{ lat: number; lon: number } | null>(
@@ -51,6 +53,7 @@ export default function NeighborForm() {
       access_notes: f.access_notes.trim() || null,
       emergency_contact: f.emergency_contact.trim() || null,
       consent_note: f.consent_note.trim(),
+      language: f.language === 'en' ? null : f.language,
       active: f.active,
       lat: spot.lat,
       lon: spot.lon,
@@ -127,6 +130,17 @@ export default function NeighborForm() {
             ))}
           </div>
         </fieldset>
+        <div className="field">
+          <label htmlFor="lg">Language they're most at ease in</label>
+          <select id="lg" value={f.language} onChange={(e) => set('language', e.target.value as Language)}>
+            {LANGUAGES.map((l) => (
+              <option key={l.key} value={l.key}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+          <span className="hint">Volunteers who don't speak it get the doorstep questions in it, with the English underneath.</span>
+        </div>
         <fieldset>
           <legend>What puts them at risk</legend>
           <p className="small muted">Decides who is knocked on first. Ask; don't guess.</p>

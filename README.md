@@ -21,7 +21,9 @@ Stoop is that plan:
 2. **Everyone gets their people.** Each neighbor on the list, highest heat
    risk first, is matched to the nearest available volunteer who still has
    room, plus a backup. Phones buzz.
-3. **Knock, then a thirty-second check-in.** OK, needs something, emergency,
+3. **Knock, then a thirty-second check-in.** If the neighbor is more at ease
+   in Spanish, the volunteer gets the doorstep questions in Spanish to read
+   aloud, with the English underneath. OK, needs something, emergency,
    or no answer. Indoor temperature, cooling, water, warning signs. Signs of
    heat stroke turn the form into the CDC's first-aid steps and a call button;
    a home that's too hot gets the nearest place to cool off, with its hours
@@ -150,7 +152,8 @@ public/sw.js        the service worker that shows push alerts
 
 - SMS or voice for volunteers without a smartphone. Today a captain adds them
   as "no app" volunteers, calls them, and logs what they find.
-- Languages other than English.
+- Doorstep questions in languages besides Spanish, and the app itself in
+  anything but English.
 - Importing a city's published cooling-center list. Captains type places in
   by hand for now.
 

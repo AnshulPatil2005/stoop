@@ -8,6 +8,7 @@ import { directionsUrl, formatDistance, nearest, walkMinutes } from '../lib/geo'
 import { notifyCheckin } from '../lib/push'
 import { enqueue, isNetworkFailure, type CheckinRow } from '../lib/outbox'
 import { DANGEROUS_INDOOR_C, EXHAUSTION_STEPS, STROKE_STEPS, WARNING_SIGNS, assessSigns, indoorAdvice } from '../lib/heat'
+import { doorstepPhrases } from '../lib/phrases'
 import { riskLabel } from '../lib/risk'
 import { clock } from '../lib/time'
 import { useBlockCtx } from '../lib/blockContext'
@@ -76,6 +77,8 @@ export default function Knock() {
 
   const effectiveOutcome: Outcome | null = outcome && outcome !== 'no_answer' && assessment === 'stroke' ? 'emergency' : outcome
   const call = `tel:${block.emergency_number.replace(/\s/g, '')}`
+  const myName = me && me.display_name !== 'You' ? me.display_name.split(' ')[0] : null
+  const phrases = doorstepPhrases(resident.language, { me: myName, place: cool?.place.name ?? null, number: block.emergency_number })
 
   function toggleSign(key: string) {
     setSigns((s) => (s.includes(key) ? s.filter((x) => x !== key) : [...s, key]))
@@ -181,6 +184,25 @@ export default function Knock() {
         height={200}
         label={cool ? `Map showing ${resident.full_name}'s home and ${cool.place.name}` : `Map showing ${resident.full_name}'s home`}
       />
+
+      {phrases.length > 0 && (
+        <details className="phrases" open>
+          <summary>Say it in Spanish</summary>
+          <p className="small muted">
+            {resident.full_name.split(' ')[0]} is most at ease in Spanish. Read these aloud; what each one means is underneath.
+          </p>
+          <ul>
+            {phrases.map((p) => (
+              <li key={p.said}>
+                <span lang="es" className="said">
+                  {p.said}
+                </span>
+                <span className="meaning">{p.meaning}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {savedEmergency ? (
         <div className="notice urgent" role="alert">

@@ -62,6 +62,7 @@ export type Resident = {
   access_notes: string | null
   emergency_contact: string | null
   consent_note: string
+  language: 'en' | 'es' | null
   active: boolean
   created_at: string
 }
