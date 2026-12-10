@@ -163,3 +163,11 @@ export function summarize(round: Round, rows: Row[]): RoundSummary {
     hottestIndoorName: hottest?.name ?? null,
   }
 }
+
+// A check-in made with no signal reaches the server later than it happened.
+// Returns how many minutes late, when it's enough to mention.
+export function sentLateMinutes(c: Pick<Checkin, 'at' | 'received_at'>): number | null {
+  if (!c.received_at) return null
+  const minutes = (new Date(c.received_at).getTime() - new Date(c.at).getTime()) / 60000
+  return minutes >= 2 ? Math.round(minutes) : null
+}

@@ -6,6 +6,7 @@ import { backend, explain, type Checkin, type CoolPlace, type Outcome } from '..
 import { formatTemp, parseTempInput } from '../lib/forecast'
 import { directionsUrl, formatDistance, nearest, walkMinutes } from '../lib/geo'
 import { notifyCheckin } from '../lib/push'
+import { enqueue, isNetworkFailure, type CheckinRow } from '../lib/outbox'
 import { DANGEROUS_INDOOR_C, EXHAUSTION_STEPS, STROKE_STEPS, WARNING_SIGNS, assessSigns, indoorAdvice } from '../lib/heat'
 import { riskLabel } from '../lib/risk'
 import { clock } from '../lib/time'
@@ -34,7 +35,7 @@ export default function Knock() {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [savedEmergency, setSavedEmergency] = useState(false)
+  const [savedEmergency, setSavedEmergency] = useState<'sent' | 'on_phone' | null>(null)
 
   const assessment = assessSigns(signs)
   const tempC = parseTempInput(temp, block.units)
@@ -87,28 +88,42 @@ export default function Knock() {
     setBusy(true)
     setError(null)
     const reached = effectiveOutcome !== 'no_answer'
-    const { data: saved, error: err } = await backend()
+    const row: Omit<CheckinRow, 'at'> = {
+      round_id: current.id,
+      block_id: block.id,
+      resident_id: resident.id,
+      member_id: me?.id ?? null,
+      method,
+      outcome: effectiveOutcome,
+      indoor_temp_c: reached && tempC != null ? Math.round(tempC * 10) / 10 : null,
+      cooling: reached ? cooling : null,
+      has_water: reached ? water : null,
+      warning_signs: reached ? signs : [],
+      note: note.trim() || null,
+    }
+    const knockedAt = new Date().toISOString()
+    // Online, the server stamps the time. With no signal, the check-in waits
+    // on this phone with the time it happened, and is sent when signal returns.
+    const res = await backend()
       .from('checkins')
-      .insert({
-        round_id: current.id,
-        block_id: block.id,
-        resident_id: resident.id,
-        member_id: me?.id ?? null,
-        method,
-        outcome: effectiveOutcome,
-        indoor_temp_c: reached && tempC != null ? Math.round(tempC * 10) / 10 : null,
-        cooling: reached ? cooling : null,
-        has_water: reached ? water : null,
-        warning_signs: reached ? signs : [],
-        note: note.trim() || null,
-      })
+      .insert(row)
       .select('id')
       .single()
+      .then(
+        (r) => r,
+        () => ({ status: 0, data: null, error: null }),
+      )
     setBusy(false)
-    if (err) return setError(explain(err, "Couldn't save the check-in."))
-    if (effectiveOutcome !== 'ok' && saved) void notifyCheckin((saved as { id: string }).id)
+    if (isNetworkFailure(res, navigator.onLine)) {
+      enqueue(resident.full_name, { ...row, at: knockedAt })
+      if (effectiveOutcome === 'emergency') setSavedEmergency('on_phone')
+      else navigate(`/b/${block.id}`)
+      return
+    }
+    if (res.error) return setError(explain(res.error, "Couldn't save the check-in."))
+    if (effectiveOutcome !== 'ok' && res.data) void notifyCheckin((res.data as { id: string }).id)
     await reload()
-    if (effectiveOutcome === 'emergency') setSavedEmergency(true)
+    if (effectiveOutcome === 'emergency') setSavedEmergency('sent')
     else navigate(`/b/${block.id}`)
   }
 
@@ -169,7 +184,11 @@ export default function Knock() {
 
       {savedEmergency ? (
         <div className="notice urgent" role="alert">
-          <span className="lead">Saved. Your captain can see it now.</span>
+          <span className="lead">
+            {savedEmergency === 'sent'
+              ? 'Saved. Your captain can see it now.'
+              : "No signal, so it's saved on this phone and your captain hasn't seen it yet. A phone call still works: call now."}
+          </span>
           <ol>
             {STROKE_STEPS.map((s) => (
               <li key={s}>{s.replace('{number}', block.emergency_number)}</li>

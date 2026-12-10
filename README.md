@@ -25,7 +25,9 @@ Stoop is that plan:
    or no answer. Indoor temperature, cooling, water, warning signs. Signs of
    heat stroke turn the form into the CDC's first-aid steps and a call button;
    a home that's too hot gets the nearest place to cool off, with its hours
-   and walking directions.
+   and walking directions. No signal on the fourth floor? The check-in waits on
+   the phone with the time it really happened and sends itself when the
+   signal comes back; the report notes which ones arrived late.
 4. **Nobody falls through.** A "no answer", or a first knock not done by the
    deadline, sends that neighbor to their backup and flags the captain.
 5. **The captain gets a board and a report.** A live board during the round,

@@ -69,6 +69,8 @@ footer.colophon { border-top: 1px solid var(--rule); padding: 1.2rem 0 2.5rem; c
 /* notices: a rule down the left, no boxes */
 .notice { border-left: 3px solid var(--ink); padding: 0.15rem 0 0.15rem 0.85rem; margin: 1rem 0 1.4rem; }
 .notice.urgent { border-left-color: var(--accent); }
+.outbox { background: var(--accent-wash); border-bottom: 1px solid var(--rule); padding: 0.55rem 0; font-size: 0.95rem; }
+.outbox p { margin: 0.15rem 0; }
 .notice.urgent .lead { color: var(--accent-dark); }
 .notice .lead { font-weight: 650; display: block; margin-bottom: 0.2rem; }
 .notice p:last-child { margin-bottom: 0; }

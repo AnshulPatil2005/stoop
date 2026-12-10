@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Page } from '../components/Shell'
 import { ErrorLine, StatusWord } from '../components/bits'
 import { backend, explain, type Assignment, type Checkin, type Round } from '../lib/backend'
-import { buildBoard, summarize } from '../lib/board'
+import { buildBoard, sentLateMinutes, summarize } from '../lib/board'
 import { formatTemp } from '../lib/forecast'
 import { clock, longDate, minutesText } from '../lib/time'
 import { useBlockCtx } from '../lib/blockContext'
@@ -122,6 +122,9 @@ export default function Report() {
                       {first ? (
                         <>
                           {clock(first.at, block.timezone)} <span className="muted">(+{minutesText(after!)})</span>
+                          {sentLateMinutes(first) != null && (
+                            <div className="muted">No signal at the door; sent {minutesText(sentLateMinutes(first)!)} later</div>
+                          )}
                         </>
                       ) : (
                         'Not reached'

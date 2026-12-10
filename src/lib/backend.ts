@@ -113,6 +113,7 @@ export type Checkin = {
   member_id: string | null
   recorded_by: string
   at: string
+  received_at: string
   method: 'knock' | 'call'
   outcome: Outcome
   indoor_temp_c: number | null

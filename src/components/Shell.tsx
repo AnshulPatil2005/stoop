@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../lib/sessionContext'
+import OutboxBanner from './OutboxBanner'
 
 export default function Shell() {
   const { user, signOut } = useSession()
@@ -46,6 +47,7 @@ export default function Shell() {
           </nav>
         </div>
       </header>
+      <OutboxBanner />
       <Outlet />
       <footer className="colophon">
         <div className="wrap">

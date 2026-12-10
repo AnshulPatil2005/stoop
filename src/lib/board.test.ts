@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Assignment, Checkin, Resident, Round } from './backend'
-import { backupIsOpen, buildBoard, isOpen, summarize } from './board'
+import { backupIsOpen, buildBoard, isOpen, sentLateMinutes, summarize } from './board'
 
 const T0 = new Date('2027-07-01T14:00:00Z')
 const min = (m: number) => new Date(T0.getTime() + m * 60000)
@@ -61,6 +61,7 @@ function checkin(resident_id: string, at: number, outcome: Checkin['outcome'], i
     member_id: 'm1',
     recorded_by: 'u1',
     at: iso(at),
+    received_at: iso(at),
     method: 'knock',
     outcome,
     indoor_temp_c: indoor,
@@ -155,5 +156,19 @@ describe('summarize', () => {
       hottestIndoorC: 33.5,
       hottestIndoorName: 'Ben',
     })
+  })
+})
+
+describe('sentLateMinutes', () => {
+  it('says nothing for a check-in sent as it happened', () => {
+    expect(sentLateMinutes({ at: '2026-07-01T10:00:00Z', received_at: '2026-07-01T10:00:01Z' })).toBeNull()
+  })
+
+  it('counts the minutes a check-in waited for signal', () => {
+    expect(sentLateMinutes({ at: '2026-07-01T10:00:00Z', received_at: '2026-07-01T10:14:20Z' })).toBe(14)
+  })
+
+  it('ignores drill check-ins written ahead of their time', () => {
+    expect(sentLateMinutes({ at: '2026-07-01T10:05:00Z', received_at: '2026-07-01T10:00:00Z' })).toBeNull()
   })
 })

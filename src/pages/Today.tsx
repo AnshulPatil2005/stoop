@@ -10,6 +10,7 @@ import { notifyRoundOpened } from '../lib/push'
 import { riskLevel } from '../lib/risk'
 import { clock, dayAndClock, relative } from '../lib/time'
 import { useBlockCtx } from '../lib/blockContext'
+import { useQueued } from '../lib/useOutbox'
 
 const TRIGGER_TEXT: Record<Round['trigger'], string> = {
   hot_day: 'opened by the forecast',
@@ -124,6 +125,7 @@ function ProgressLine({ p }: { p: Progress }) {
 
 function MyKnocks({ rows, me, blockId }: { rows: Row[]; me: Member; blockId: string }) {
   const { data, now } = useBlockCtx()
+  const onPhone = new Set(useQueued().filter((q) => !q.refused).map((q) => q.row.resident_id))
   // The database already hides a plain volunteer's backup neighbors until the
   // gate opens. A captain can read the whole block, so the same rule is
   // applied here: a captain who also knocks sees their list as a volunteer would.
@@ -179,6 +181,11 @@ function MyKnocks({ rows, me, blockId }: { rows: Row[]; me: Member; blockId: str
                 {r.resident.contact_pref === 'call' ? 'Prefers a call' : r.resident.contact_pref === 'either' ? 'Knock or call' : 'Knock'}
                 {r.resident.access_notes ? ` · ${r.resident.access_notes}` : ''}
               </p>
+              {onPhone.has(r.resident.id) && (
+                <p className="small" style={{ margin: '0.2rem 0 0.4rem' }}>
+                  Your check-in is saved on this phone and will send when there's signal.
+                </p>
+              )}
               <Link className={`button${done ? ' quiet' : asBackup ? ' danger' : ''}`} to={`/b/${blockId}/knock/${r.resident.id}`}>
                 {done ? 'Add another check-in' : 'Check in'}
               </Link>
